@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US-Bangla | Attendance List and Time Off</title>
+  <style>
+    :root {
+      --primary: #00529B;
+      --accent: #E31837;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --present: #10b981;
+      --late: #f59e0b;
+      --absent: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; }
+    .brand span { color: #ffcbd1; font-weight: 400; font-size: 0.95rem; margin-left: 8px; }
+    .user-info { font-size: 0.9rem; text-align: right; }
+    .user-email { display: block; font-size: 0.8rem; color: #dbeafe; }
+
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+    .clock-panel {
+      background: var(--card-bg);
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+    .live-time { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+    .live-date { color: var(--muted); font-size: 0.9rem; }
+
+    .btn {
+      border: none;
+      padding: 0.65rem 1.4rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .clock-btn { background: var(--primary); color: #fff; }
+    .clock-btn.clocked-in { background: var(--accent); }
+    .export-btn { background: #e5e7eb; color: var(--text); padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      padding: 1.25rem;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card h3 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .card .value { font-size: 1.75rem; font-weight: 700; }
+
+    .table-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .controls { display: flex; gap: 0.5rem; align-items: center; }
+    .controls select {
+      padding: 0.4rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { background: #f9fafb; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .badge.present { background: var(--present); }
+    .badge.late { background: var(--late); }
+    .badge.absent { background: var(--absent); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">US-Bangla <span>Attendance &amp; Time Off</span></div>
+    <div class="user-info">
+      Employee ID: <strong id="displayEmployeeId">UB-1042</strong>
+      <span class="user-email" id="displayEmployeeEmail"></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="clock-panel">
+      <div>
+        <div class="live-time" id="liveTime">--:--:--</div>
+        <div class="live-date" id="liveDate">Loading date...</div>
+      </div>
+      <div>
+        <span id="statusText" style="margin-right: 1rem; font-size: 0.9rem; color: var(--muted);">
+          Not clocked in
+        </span>
+        <button id="clockBtn" class="btn clock-btn">Clock In</button>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <div class="card">
+        <h3>Days Present</h3>
+        <div class="value" style="color: var(--present);" id="countPresent">0</div>
+      </div>
+      <div class="card">
+        <h3>Late Arrivals</h3>
+        <div class="value" style="color: var(--late);" id="countLate">0</div>
+      </div>
+      <div class="card">
+        <h3>Absences</h3>
+        <div class="value" style="color: var(--absent);" id="countAbsent">0</div>
+      </div>
+      <div class="card">
+        <h3>Total Logs</h3>
+        <div class="value" style="color: var(--primary);" id="countTotal">0</div>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-header">
+        <h2>Attendance History</h2>
+        <div class="controls">
+          <select id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="Present">Present</option>
+            <option value="Late">Late</option>
+            <option value="Absent">Absent</option>
+          </select>
+          <button id="exportBtn" class="btn export-btn">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Shift</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const rawEmployeeId = (localStorage.getItem('employeeID') || '').trim();
+    const employeeId = rawEmployeeId || 'UB-1042';
+    const employeeEmail = (localStorage.getItem('email') || '').trim();
+
+    document.getElementById('displayEmployeeId').textContent = employeeId;
+    if (employeeEmail) {
+      document.getElementById('displayEmployeeEmail').textContent = employeeEmail;
+    }
+
+    const STORAGE_KEY = `usb_attendance_logs_${employeeId}`;
+    const CLOCK_STATE_KEY = `usb_is_clocked_in_${employeeId}`;
+
+    const defaultData = [
+      { date: '2026-12-28', shift: 'Morning (09:00 - 17:00)', in: '08:52 AM', out: '05:05 PM', status: 'Present' },
+      { date: '2026-12-27', shift: 'Morning (09:00 - 17:00)', in: '09:18 AM', out: '05:10 PM', status: 'Late' },
+      { date: '2026-12-26', shift: 'Morning (09:00 - 17:00)', in: '—', out: '—', status: 'Absent' }
+    ];
+
+    let attendanceData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let isClockedIn = localStorage.getItem(CLOCK_STATE_KEY) === 'true';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(attendanceData));
+      localStorage.setItem(CLOCK_STATE_KEY, isClockedIn);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveTime').textContent = now.toLocaleTimeString([], { hour12: true });
+      document.getElementById('liveDate').textContent = now.toLocaleDateString(undefined, {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function syncClockButton() {
+      const btn = document.getElementById('clockBtn');
+      const statusText = document.getElementById('statusText');
+      if (isClockedIn) {
+        btn.textContent = 'Clock Out';
+        btn.classList.add('clocked-in');
+        statusText.textContent = 'Currently clocked in';
+      } else {
+        btn.textContent = 'Clock In';
+        btn.classList.remove('clocked-in');
+        statusText.textContent = 'Not clocked in';
+      }
+    }
+
+    function renderAttendance() {
+      const filter = document.getElementById('statusFilter').value;
+      const tbody = document.getElementById('attendanceBody');
+      tbody.innerHTML = '';
+
+      let present = 0, late = 0, absent = 0;
+
+      attendanceData.forEach(row => {
+        if (row.status === 'Present') present++;
+        if (row.status === 'Late') late++;
+        if (row.status === 'Absent') absent++;
+
+        if (filter === 'all' || row.status === filter) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${row.date}</td>
+            <td>${row.shift}</td>
+            <td>${row.in}</td>
+            <td>${row.out}</td>
+            <td><span class="badge ${row.status.toLowerCase()}">${row.status}</span></td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      document.getElementById('countPresent').textContent = present;
+      document.getElementById('countLate').textContent = late;
+      document.getElementById('countAbsent').textContent = absent;
+      document.getElementById('countTotal').textContent = attendanceData.length;
+    }
+
+    document.getElementById('clockBtn').addEventListener('click', () => {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toISOString().split('T')[0];
+
+      if (!isClockedIn) {
+        const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 10);
+        attendanceData.unshift({
+          date: dateStr,
+          shift: 'Morning (09:00 - 17:00)',
+          in: timeStr,
+          out: '—',
+          status: isLate ? 'Late' : 'Present'
+        });
+        isClockedIn = true;
+      } else {
+        if (attendanceData.length > 0 && attendanceData[0].out === '—') {
+          attendanceData[0].out = timeStr;
+        }
+        isClockedIn = false;
+      }
+
+      saveState();
+      syncClockButton();
+      renderAttendance();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const headers = ['Employee ID', 'Email', 'Date', 'Shift', 'Clock In', 'Clock Out', 'Status'];
+      const rows = attendanceData.map(r =>
+        [employeeId, employeeEmail || 'N/A', r.date, r.shift, r.in, r.out, r.status]
+          .map(val => `"${String(val).replace(/"/g, '""')}"`)
+          .join(',')
+      );
+      const csv = [headers.join(','), ...rows].join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `attendance_log_${employeeId}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', renderAttendance);
+
+    syncClockButton();
+    renderAttendance();
+  </script>
+</body>
+</html>

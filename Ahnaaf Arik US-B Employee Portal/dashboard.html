@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>US-Bangla Employee Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="hero-row">
+        <nav class="topbar">
+            <h2>US-Bangla Airlines</h2>
+
+            <div class="employee-details">
+                <span id="displayID"></span>
+                <span id="displayEmail"></span>
+            </div>
+        </nav>
+
+        <main class="dashboard">
+            <h1>Welcome to the Employee Portal</h1>
+            <p>You have successfully created your US-Bangla employee portal account.</p>
+        </main>
+    </div>
+
+    <nav class="navbar">
+        <a href="Functionalities\1 Attendance list and time off.html">Attendance</a>
+        <a href="Functionalities\2 Pay and tax records by time.html">Pay and tax records</a>
+        <a href="Functionalities\3 Profile and credentials.html">Profile</a>
+        <a href="Functionalities\4 Benefits overview.html">Benefits</a>
+        <a href="Functionalities\5 Policies and handbooks (D&K).html" class="button">Policies and handbooks</a>
+        <a href="Functionalities\6 Controlled doc lib.html" class="button">Document library</a>
+        <a href="Functionalities\7 IT and ops selfhelp.html" class="button">IT Help</a>
+        <a href="Functionalities\8 New hire checklists (OP&G).html" class="button">Checklist</a>
+        <a href="Functionalities\9 Ppl directory and org chart.html" class="button">People directory/org chart</a>
+        <a href="Functionalities\11 Targeted anuncments (CEB).html" class="button">Announcements</a>
+        <a href="Functionalities\12 Search.html" class="button">Search</a>
+        <a href="more info.html" class="button">More info about US-Bangla ⓘ</a>
+    </nav>
+
+    <script src="script.js"></script>
+
+    <script>
+        document.getElementById("displayID").textContent =
+            "Employee ID: " + (localStorage.getItem("employeeID") || "Not found");
+
+        document.getElementById("displayEmail").textContent =
+            localStorage.getItem("email") || "Not found";
+    </script>
+
+</body>
+</html>

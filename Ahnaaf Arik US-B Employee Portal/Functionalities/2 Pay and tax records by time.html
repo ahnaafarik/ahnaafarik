@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pay and Tax Records by Time — Employee Portal</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --text: #1f2328;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --ok-bg: #dafbe1;
+      --ok-text: #116329;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .nav-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .btn-link {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-link:hover {
+      background: var(--accent-soft);
+    }
+
+    .detail-panel {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: none;
+    }
+
+    .detail-panel.open {
+      display: block;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .detail-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .breakdown-box {
+      background: var(--surface-alt);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+
+    .breakdown-box strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Pay and Tax Records by Time</h1>
+        <p id="employeeMeta">Jordan Reyes · US-B · Employee ID: EMP-1048</p>
+      </div>
+      <a class="nav-link" href="../dashboard.html">← Back to Dashboard</a>
+    </header>
+
+    <section class="summary-grid" aria-label="Period summary">
+      <div class="card">
+        <div class="card-label">Gross Pay (Selected Year)</div>
+        <div class="card-value" id="sumGross">$0.00</div>
+        <div class="card-sub" id="sumGrossSub">0 pay periods</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Taxes Withheld</div>
+        <div class="card-value" id="sumTax">$0.00</div>
+        <div class="card-sub">Federal, State &amp; FICA</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Net Take-Home</div>
+        <div class="card-value" id="sumNet">$0.00</div>
+        <div class="card-sub">Direct deposit to checking</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filters">
+        <label>
+          Tax / Pay Year
+          <select id="yearFilter">
+            <option value="2026" selected>2026</option>
+            <option value="2025">2025</option>
+          </select>
+        </label>
+        <label id="quarterWrap">
+          Timeframe
+          <select id="quarterFilter">
+            <option value="ALL" selected>Full Year</option>
+            <option value="Q1">Q1 (Jan–Mar)</option>
+            <option value="Q2">Q2 (Apr–Jun)</option>
+            <option value="Q3">Q3 (Jul–Sep)</option>
+            <option value="Q4">Q4 (Oct–Dec)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tabPay" role="tab" aria-selected="true">Pay Statements</button>
+        <button class="tab-btn" id="tabTax" role="tab" aria-selected="false">Tax Documents</button>
+      </div>
+    </div>
+
+    <!-- Pay Statements Table -->
+    <section id="paySection">
+      <table>
+        <thead>
+          <tr>
+            <th>Pay Date</th>
+            <th>Pay Period</th>
+            <th class="num">Gross Pay</th>
+            <th class="num">Taxes</th>
+            <th class="num">Net Pay</th>
+            <th>Status</th>
+            <th class="num">Details</th>
+          </tr>
+        </thead>
+        <tbody id="payTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Tax Documents Table -->
+    <section id="taxSection" class="hidden">
+      <table>
+        <thead>
+          <tr>
+            <th>Tax Year</th>
+            <th>Document</th>
+            <th>Issued Date</th>
+            <th class="num">Reported Wages</th>
+            <th class="num">Federal Withheld</th>
+            <th>Status</th>
+            <th class="num">Details</th>
+          </tr>
+        </thead>
+        <tbody id="taxTableBody"></tbody>
+      </table>
+    </section>
+
+    <aside class="detail-panel" id="detailPanel" aria-live="polite">
+      <div class="detail-header">
+        <h2 id="detailTitle">Record Breakdown</h2>
+        <button class="btn-link" id="closeDetail" type="button">Close</button>
+      </div>
+      <div class="breakdown-grid" id="detailContent"></div>
+    </aside>
+
+    <p class="note">Sample placeholder data shown for portal preview purposes.</p>
+  </div>
+
+  <script>
+    // Small sample dataset (4 pay stubs + 2 tax forms)
+    const PAY_RECORDS = [
+      {
+        id: "pay-2026-q4",
+        year: 2026,
+        quarter: "Q4",
+        payDate: "2026-12-15",
+        period: "Dec 01 – Dec 15, 2026",
+        gross: 3600.00,
+        federalTax: 486.00,
+        stateTax: 162.00,
+        fica: 275.40,
+        preTax401k: 180.00,
+        status: "Paid"
+      },
+      {
+        id: "pay-2026-q3",
+        year: 2026,
+        quarter: "Q3",
+        payDate: "2026-09-15",
+        period: "Sep 01 – Sep 15, 2026",
+        gross: 3600.00,
+        federalTax: 486.00,
+        stateTax: 162.00,
+        fica: 275.40,
+        preTax401k: 180.00,
+        status: "Paid"
+      },
+      {
+        id: "pay-2026-q1",
+        year: 2026,
+        quarter: "Q1",
+        payDate: "2026-03-15",
+        period: "Mar 01 – Mar 15, 2026",
+        gross: 3450.00,
+        federalTax: 455.00,
+        stateTax: 155.00,
+        fica: 263.93,
+        preTax401k: 172.50,
+        status: "Paid"
+      },
+      {
+        id: "pay-2025-q4",
+        year: 2025,
+        quarter: "Q4",
+        payDate: "2025-12-15",
+        period: "Dec 01 – Dec 15, 2025",
+        gross: 3300.00,
+        federalTax: 429.00,
+        stateTax: 148.50,
+        fica: 252.45,
+        preTax401k: 165.00,
+        status: "Paid"
+      }
+    ];
+
+    const TAX_RECORDS = [
+      {
+        id: "tax-2025-w2",
+        year: 2025,
+        docName: "Form W-2 (Wage & Tax Statement)",
+        issuedDate: "2026-01-29",
+        wages: 79200.00,
+        federalWithheld: 10296.00,
+        stateWithheld: 3564.00,
+        status: "Available"
+      },
+      {
+        id: "tax-2025-1095c",
+        year: 2025,
+        docName: "Form 1095-C (Health Coverage)",
+        issuedDate: "2026-02-14",
+        wages: 79200.00,
+        federalWithheld: 0.00,
+        stateWithheld: 0.00,
+        status: "Available"
+      }
+    ];
+
+    const money = (n) =>
+      n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+    const yearFilter = document.getElementById("yearFilter");
+    const quarterFilter = document.getElementById("quarterFilter");
+    const quarterWrap = document.getElementById("quarterWrap");
+    const tabPay = document.getElementById("tabPay");
+    const tabTax = document.getElementById("tabTax");
+    const paySection = document.getElementById("paySection");
+    const taxSection = document.getElementById("taxSection");
+    const payTableBody = document.getElementById("payTableBody");
+    const taxTableBody = document.getElementById("taxTableBody");
+    const detailPanel = document.getElementById("detailPanel");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailContent = document.getElementById("detailContent");
+    const closeDetail = document.getElementById("closeDetail");
+
+    let activeTab = "pay";
+
+    function getFilteredPay() {
+      const y = Number(yearFilter.value);
+      const q = quarterFilter.value;
+      return PAY_RECORDS.filter(
+        (r) => r.year === y && (q === "ALL" || r.quarter === q)
+      );
+    }
+
+    function getFilteredTax() {
+      const y = Number(yearFilter.value);
+      return TAX_RECORDS.filter((r) => r.year === y);
+    }
+
+    function renderSummary() {
+      const rows = getFilteredPay();
+      const gross = rows.reduce((acc, r) => acc + r.gross, 0);
+      const taxes = rows.reduce(
+        (acc, r) => acc + r.federalTax + r.stateTax + r.fica,
+        0
+      );
+      const preTax = rows.reduce((acc, r) => acc + r.preTax401k, 0);
+      const net = gross - taxes - preTax;
+
+      document.getElementById("sumGross").textContent = money(gross);
+      document.getElementById("sumGrossSub").textContent =
+        `${rows.length} pay ${rows.length === 1 ? "period" : "periods"} (${yearFilter.value})`;
+      document.getElementById("sumTax").textContent = money(taxes);
+      document.getElementById("sumNet").textContent = money(net);
+    }
+
+    function renderPayTable() {
+      const rows = getFilteredPay();
+      if (!rows.length) {
+        payTableBody.innerHTML =
+          `<tr><td colspan="7" style="color: var(--muted);">No pay records for this timeframe.</td></tr>`;
+        return;
+      }
+
+      payTableBody.innerHTML = rows
+        .map((r) => {
+          const taxes = r.federalTax + r.stateTax + r.fica;
+          const net = r.gross - taxes - r.preTax401k;
+          return `
+            <tr>
+              <td>${r.payDate}</td>
+              <td>${r.period}</td>
+              <td class="num">${money(r.gross)}</td>
+              <td class="num">${money(taxes)}</td>
+              <td class="num"><strong>${money(net)}</strong></td>
+              <td><span class="badge">${r.status}</span></td>
+              <td class="num"><button class="btn-link" type="button" data-pay-id="${r.id}">View</button></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      payTableBody.querySelectorAll("[data-pay-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openPayDetail(btn.dataset.payId));
+      });
+    }
+
+    function renderTaxTable() {
+      const rows = getFilteredTax();
+      if (!rows.length) {
+        taxTableBody.innerHTML =
+          `<tr><td colspan="7" style="color: var(--muted);">No tax forms issued for ${yearFilter.value}.</td></tr>`;
+        return;
+      }
+
+      taxTableBody.innerHTML = rows
+        .map(
+          (r) => `
+            <tr>
+              <td>${r.year}</td>
+              <td>${r.docName}</td>
+              <td>${r.issuedDate}</td>
+              <td class="num">${money(r.wages)}</td>
+              <td class="num">${money(r.federalWithheld)}</td>
+              <td><span class="badge">${r.status}</span></td>
+              <td class="num"><button class="btn-link" type="button" data-tax-id="${r.id}">View</button></td>
+            </tr>
+          `
+        )
+        .join("");
+
+      taxTableBody.querySelectorAll("[data-tax-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openTaxDetail(btn.dataset.taxId));
+      });
+    }
+
+    function openPayDetail(id) {
+      const r = PAY_RECORDS.find((item) => item.id === id);
+      if (!r) return;
+      const taxes = r.federalTax + r.stateTax + r.fica;
+      const net = r.gross - taxes - r.preTax401k;
+
+      detailTitle.textContent = `Pay Stub · ${r.period}`;
+      detailContent.innerHTML = `
+        <div class="breakdown-box">
+          <strong>Earnings</strong>
+          <div>Base Pay: ${money(r.gross)}</div>
+          <div>Pay Date: ${r.payDate}</div>
+        </div>
+        <div class="breakdown-box">
+          <strong>Taxes &amp; Deductions</strong>
+          <div>Federal Income Tax: ${money(r.federalTax)}</div>
+          <div>State Income Tax: ${money(r.stateTax)}</div>
+          <div>FICA (SS &amp; Medicare): ${money(r.fica)}</div>
+          <div>401(k) Pre-Tax: ${money(r.preTax401k)}</div>
+        </div>
+        <div class="breakdown-box">
+          <strong>Net Payout</strong>
+          <div>Total Withheld/Deducted: ${money(taxes + r.preTax401k)}</div>
+          <div><strong>Net Pay: ${money(net)}</strong></div>
+        </div>
+      `;
+      detailPanel.classList.add("open");
+    }
+
+    function openTaxDetail(id) {
+      const r = TAX_RECORDS.find((item) => item.id === id);
+      if (!r) return;
+
+      detailTitle.textContent = `${r.docName} (${r.year})`;
+      detailContent.innerHTML = `
+        <div class="breakdown-box">
+          <strong>Filing Summary</strong>
+          <div>Tax Year: ${r.year}</div>
+          <div>Issued Date: ${r.issuedDate}</div>
+          <div>Status: ${r.status}</div>
+        </div>
+        <div class="breakdown-box">
+          <strong>Reported Amounts</strong>
+          <div>Wages, Tips, Other Comp: ${money(r.wages)}</div>
+          <div>Federal Tax Withheld: ${money(r.federalWithheld)}</div>
+          <div>State Tax Withheld: ${money(r.stateWithheld)}</div>
+        </div>
+      `;
+      detailPanel.classList.add("open");
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      const isPay = tab === "pay";
+      tabPay.classList.toggle("active", isPay);
+      tabTax.classList.toggle("active", !isPay);
+      tabPay.setAttribute("aria-selected", String(isPay));
+      tabTax.setAttribute("aria-selected", String(!isPay));
+      paySection.classList.toggle("hidden", !isPay);
+      taxSection.classList.toggle("hidden", isPay);
+      quarterWrap.classList.toggle("hidden", !isPay);
+      detailPanel.classList.remove("open");
+    }
+
+    yearFilter.addEventListener("change", () => {
+      renderSummary();
+      renderPayTable();
+      renderTaxTable();
+      detailPanel.classList.remove("open");
+    });
+
+    quarterFilter.addEventListener("change", () => {
+      renderSummary();
+      renderPayTable();
+      detailPanel.classList.remove("open");
+    });
+
+    tabPay.addEventListener("click", () => setTab("pay"));
+    tabTax.addEventListener("click", () => setTab("tax"));
+    closeDetail.addEventListener("click", () => detailPanel.classList.remove("open"));
+
+const savedId = localStorage.getItem("employeeID");
+const savedEmail = localStorage.getItem("email");
+const metaEl = document.getElementById("employeeMeta");
+
+if (metaEl && (savedId || savedEmail)) {
+  metaEl.textContent = `${savedEmail || "Employee"} · US-B · Employee ID: ${savedId || "EMP-1048"}`;
+}
+
+    renderSummary();
+    renderPayTable();
+    renderTaxTable();
+  </script>
+</body>
+</html>

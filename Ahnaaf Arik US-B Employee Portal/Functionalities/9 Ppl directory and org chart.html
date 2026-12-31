@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>People Directory and Org Chart — Employee Portal</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --text: #1f2328;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .nav-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .org-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .org-top h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .lead-box {
+      max-width: 300px;
+      margin: 0 auto 20px;
+      text-align: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .lead-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      margin: 0 auto 8px;
+    }
+
+    .lead-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .lead-role {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .branch-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .branch-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .branch-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .pill-0 { background: #e0821d; }
+    .pill-1 { background: #7c69ef; }
+    .pill-2 { background: #e583b8; }
+    .pill-3 { background: #2b6cb0; }
+
+    .btn {
+      display: inline-block;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dir-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dir-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .search-input {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      min-width: 220px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>People Directory and Org Chart</h1>
+        <p id="employeeMeta">US-Bangla Airlines Ltd. · Product, Engineering &amp; IT Directory</p>
+      </div>
+      <a class="nav-link" href="../dashboard.html">← Back to Dashboard</a>
+    </header>
+
+    <section class="card" aria-label="Organization chart">
+      <div class="org-top">
+        <h2 id="chartHeading">US-Bangla Airlines Ltd. Product &amp; Engineering Leadership</h2>
+        <div class="segmented" role="group" aria-label="Org chart view mode">
+          <button class="seg-btn active" id="modeSeniority" type="button">Seniority</button>
+          <button class="seg-btn" id="modeRole" type="button">Role</button>
+        </div>
+      </div>
+
+      <div class="lead-box">
+        <div class="lead-avatar" aria-hidden="true">MK</div>
+        <div class="lead-name">Muhammad Kabir</div>
+        <div class="lead-role">Head of Technical S...</div>
+        <button class="btn" id="viewLeadBtn" type="button">View Profile</button>
+      </div>
+
+      <div class="branch-grid" id="branchGrid"></div>
+    </section>
+
+    <section class="card" aria-label="People directory">
+      <div class="dir-header">
+        <h2 id="dirHeading">Directory (Sample Entries)</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input class="search-input" id="searchInput" type="search" placeholder="Filter by name or role..." />
+          <button class="btn-ghost" id="showAllBtn" type="button">Show All</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Title / Role</th>
+            <th>Seniority</th>
+            <th>Track</th>
+          </tr>
+        </thead>
+        <tbody id="directoryBody"></tbody>
+      </table>
+    </section>
+
+    <p class="note">
+      Org chart structure follows the Seniority and Role views shared; sample people entries are placeholders for portal preview.
+    </p>
+  </div>
+
+  <script src="../script.js"></script>
+  <script>
+    const session = typeof getEmployeeSession === "function"
+      ? getEmployeeSession()
+      : { employeeID: "", email: "" };
+
+    if (session.employeeID || session.email) {
+      document.getElementById("employeeMeta").textContent =
+        `${session.email || "Employee"} · ID: ${session.employeeID || "N/A"} · US-Bangla Airlines Ltd.`;
+    }
+
+    const BRANCHES = {
+      seniority: [
+        { key: "Head", label: "Head (2)", letter: "H", action: "View Head" },
+        { key: "Entry", label: "Entry (17)", letter: "E", action: "View Entry" },
+        { key: "Intern", label: "Intern (7)", letter: "I", action: "View Intern" },
+        { key: "Senior", label: "Senior (13)", letter: "S", action: "View Senior" }
+      ],
+      role: [
+        { key: "Web", label: "Web (2)", letter: "W", action: "View Web" },
+        { key: "Data", label: "Data (6)", letter: "D", action: "View Data" },
+        { key: "Systems", label: "Systems (6)", letter: "S", action: "View Systems" },
+        { key: "Security", label: "Security (6)", letter: "S", action: "View Security" }
+      ]
+    };
+
+    // Small sample directory list
+    const SAMPLE_PEOPLE = [
+      { name: "Muhammad Kabir", title: "Head of Technical Support / Systems", seniority: "Head", track: "Systems" },
+      { name: "Nadia Rahman", title: "Engineering & Ops Lead", seniority: "Head", track: "Web" },
+      { name: "Tariq Mahmud", title: "Senior Systems Engineer", seniority: "Senior", track: "Systems" },
+      { name: "Farhana Islam", title: "Senior Security Specialist", seniority: "Senior", track: "Security" },
+      { name: "Rafiul Karim", title: "Data Analyst", seniority: "Entry", track: "Data" },
+      { name: "Maliha Chowdhury", title: "Web Developer", seniority: "Entry", track: "Web" },
+      { name: "Samiul Haque", title: "IT & Systems Intern", seniority: "Intern", track: "Systems" }
+    ];
+
+    let viewMode = "seniority";
+    let selectedFilter = null;
+
+    const chartHeading = document.getElementById("chartHeading");
+    const branchGrid = document.getElementById("branchGrid");
+    const directoryBody = document.getElementById("directoryBody");
+    const dirHeading = document.getElementById("dirHeading");
+    const searchInput = document.getElementById("searchInput");
+
+    function renderBranches() {
+      chartHeading.textContent = viewMode === "seniority"
+        ? "US-Bangla Airlines Ltd. Product & Engineering Leadership"
+        : "US-Bangla Airlines Ltd. Product & Engineering Roles";
+
+      const items = BRANCHES[viewMode];
+      branchGrid.innerHTML = items.map((b, idx) => {
+        const isSelected = selectedFilter && selectedFilter.mode === viewMode && selectedFilter.key === b.key;
+        return `
+          <div class="branch-card ${isSelected ? "selected" : ""}">
+            <div class="branch-title">${b.label}</div>
+            <div class="pill pill-${idx}" aria-hidden="true">${b.letter}</div>
+            <button class="btn" type="button" data-key="${b.key}">${b.action}</button>
+          </div>
+        `;
+      }).join("");
+
+      branchGrid.querySelectorAll("button[data-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedFilter = { mode: viewMode, key: btn.dataset.key };
+          renderBranches();
+          renderDirectory();
+        });
+      });
+    }
+
+    function renderDirectory() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = SAMPLE_PEOPLE.filter((p) => {
+        const matchesBranch = !selectedFilter || (
+          selectedFilter.mode === "seniority"
+            ? p.seniority === selectedFilter.key
+            : p.track === selectedFilter.key
+        );
+        const matchesQuery = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.title.toLowerCase().includes(q) ||
+          p.track.toLowerCase().includes(q);
+        return matchesBranch && matchesQuery;
+      });
+
+      dirHeading.textContent = selectedFilter
+        ? `Directory · ${selectedFilter.key} (${filtered.length} sample shown)`
+        : `Directory · All Sample Entries (${filtered.length})`;
+
+      if (!filtered.length) {
+        directoryBody.innerHTML =
+          `<tr><td colspan="4" style="color: var(--muted);">No matching sample people for this filter.</td></tr>`;
+        return;
+      }
+
+      directoryBody.innerHTML = filtered.map((p) => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.title}</td>
+          <td>${p.seniority}</td>
+          <td>${p.track}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("modeSeniority").addEventListener("click", () => {
+      viewMode = "seniority";
+      selectedFilter = null;
+      document.getElementById("modeSeniority").classList.add("active");
+      document.getElementById("modeRole").classList.remove("active");
+      renderBranches();
+      renderDirectory();
+    });
+
+    document.getElementById("modeRole").addEventListener("click", () => {
+      viewMode = "role";
+      selectedFilter = null;
+      document.getElementById("modeRole").classList.add("active");
+      document.getElementById("modeSeniority").classList.remove("active");
+      renderBranches();
+      renderDirectory();
+    });
+
+    document.getElementById("viewLeadBtn").addEventListener("click", () => {
+      selectedFilter = null;
+      searchInput.value = "Muhammad Kabir";
+      renderBranches();
+      renderDirectory();
+    });
+
+    document.getElementById("showAllBtn").addEventListener("click", () => {
+      selectedFilter = null;
+      searchInput.value = "";
+      renderBranches();
+      renderDirectory();
+    });
+
+    searchInput.addEventListener("input", renderDirectory);
+
+    renderBranches();
+    renderDirectory();
+  </script>
+</body>
+</html>
